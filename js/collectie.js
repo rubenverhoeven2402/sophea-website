@@ -90,16 +90,16 @@
     // staat, bv. 'center 70%' (meer onderkant) of 'center 30%' (meer bovenkant).
     'lune': 'center 80%',
     'elara': 'center',
-    'éclat': 'center 20%',
-    'eclat': 'center 20%',
+    'éclat': 'center',
+    'eclat': 'center',
     'riviera': 'center',
     'lumi': 'center',
     'allure': 'center',
     'lumiere': 'center',
     'lumière': 'center',
     'lumìere': 'center',
-    'émera': 'center',
-    'emera': 'center',
+    'émera': 'center 65%',
+    'emera': 'center 65%',
   };
 
   function zetHeroAfbeelding(key) {
