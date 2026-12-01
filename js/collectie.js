@@ -41,12 +41,12 @@
   };
 
   const heroAfbeeldingen = {
-    'all': 'images/riviera-hero.jpg',
+    'all': 'images/sets-hero.jpg',
     'handchains': 'images/hero-handchains.jpg',
     'kettingen': 'images/kettingen-hero.jpg',
     'oorbellen': 'images/oorbellen-hero.jpg',
-    'combi': 'images/riviera-hero.jpg',
-    'nieuw': 'images/riviera-hero.jpg',
+    'combi': 'images/sets-hero.jpg',
+    'nieuw': 'images/sets-hero.jpg',
     'bestsellers': 'images/bestsellers-hero.jpg',
     'côte,capri': 'images/hero-handchains.jpg',
     'capri,côte': 'images/hero-handchains.jpg',
@@ -55,12 +55,19 @@
     'azure': 'images/azure-hero.jpg',
     'soleil': 'images/soleil-hero.jpg',
     'armbanden': 'images/armbanden-hero.jpg',
+    'ringen': 'images/ringen-hero.jpg',
     'lune': 'images/lune-hero.jpg',   
-    'elara': 'images/elara-heroo.jpg',
+    'elara': 'images/elara-hero.jpg',
     'éclat': 'images/eclat-hero.jpg',
     'eclat': 'images/eclat-hero.jpg', 
     'riviera': 'images/riviera-hero.jpg',
     'lumi': 'images/lumi-hero.jpg',
+    'allure': 'images/allure-hero.jpg',
+    'lumiere': 'images/lumiere-hero.jpg',
+    'lumière': 'images/lumiere-hero.jpg',
+    'lumìere': 'images/lumiere-hero.jpg',
+    'émera': 'images/emera-hero.jpg',
+    'emera': 'images/emera-hero.jpg',
   };
 
   // Standaard wordt een hero-foto gecentreerd getoond (background-position:
@@ -83,10 +90,16 @@
     // staat, bv. 'center 70%' (meer onderkant) of 'center 30%' (meer bovenkant).
     'lune': 'center 80%',
     'elara': 'center',
-    'éclat': 'center',
-    'eclat': 'center',
+    'éclat': 'center 20%',
+    'eclat': 'center 20%',
     'riviera': 'center',
     'lumi': 'center',
+    'allure': 'center',
+    'lumiere': 'center',
+    'lumière': 'center',
+    'lumìere': 'center',
+    'émera': 'center',
+    'emera': 'center',
   };
 
   function zetHeroAfbeelding(key) {
@@ -428,6 +441,7 @@
       white: ['#ffffff', '#e0d8d0'],
       rood: ['#e57373', '#8a1f1f'],
       red: ['#e57373', '#8a1f1f'],
+      kerstrood: ['#e0434b', '#8e1018'],
       oranje: ['#ffb680', '#c9601a'],
       orange: ['#ffb680', '#c9601a'],
       geel: ['#fde68a', '#c9a227'],
@@ -436,6 +450,7 @@
       green: ['#8fd4a8', '#2f7a4f'],
       mint: ['#a9e8d4', '#3fa98a'],
       mintgroen: ['#a9e8d4', '#3fa98a'],
+      kerstgroen: ['#3fa36b', '#0f4d2c'],
       paars: ['#c9a8e0', '#6b3fa0'],
       aubergine: ['#8e5a80', '#3d1a35'],
       purple: ['#c9a8e0', '#6b3fa0'],
