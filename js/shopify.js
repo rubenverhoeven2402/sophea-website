@@ -17,10 +17,10 @@ const KLEUR_GROEPEN = {
   champagne: 'goud', goud: 'goud', gold: 'goud',
   bordeaux: 'bordeaux', wijnrood: 'bordeaux',
   zwart: 'zwart', black: 'zwart',
-  rood: 'rood', red: 'rood',
+  rood: 'rood', red: 'rood', kerstrood: 'rood',
   oranje: 'oranje', orange: 'oranje',
   geel: 'geel', yellow: 'geel',
-  groen: 'groen', green: 'groen', mint: 'groen', mintgroen: 'groen',
+  groen: 'groen', green: 'groen', mint: 'groen', mintgroen: 'groen', kerstgroen: 'groen',
   paars: 'paars', purple: 'paars', lila: 'paars', aubergine: 'paars',
   bruin: 'bruin', brown: 'bruin',
   beige: 'beige', creme: 'beige', ivoor: 'beige', ivory: 'beige',
@@ -165,6 +165,9 @@ function naarProduct(node, index) {
       badge: getTag('badge'),
       badges: getTags('badge'),
       model: getTag('model') || null,
+      // extra:-tag (bv. extra:verpakking) = bijproduct dat alleen in de
+      // winkelwagen als optie verschijnt, nooit tussen de sieraden.
+      extra: getTag('extra'),
       collecties: getTags('collectie'),
       get collectie() { return this.collecties[0] || null; },
       handle: node.handle,
@@ -199,7 +202,9 @@ async function haalShopifyProducten() {
   // veld video's niet toont op de productpagina.
   // Cache-key opgehoogd naar v9 — de lijst wordt nu in pagina's van 100
   // opgehaald (zie hieronder), dus ook producten na de eerste 100 komen mee.
-  const cache = sessionStorage.getItem('sophea-producten-v9');
+  // Cache-key opgehoogd naar v10 — producten hebben nu een extra-veld
+  // (extra:-tag, bv. de kerstverpakking).
+  const cache = sessionStorage.getItem('sophea-producten-v10');
   if (cache) return JSON.parse(cache);
 
   // Shopify geeft maximaal 100 producten per keer terug. We halen daarom
@@ -227,7 +232,7 @@ ${PRODUCT_VELDEN}        }
 
   const producten = nodes.map((node, index) => naarProduct(node, index));
 
-  sessionStorage.setItem('sophea-producten-v9', JSON.stringify(producten));
+  sessionStorage.setItem('sophea-producten-v10', JSON.stringify(producten));
   return producten;
 }
 
@@ -252,5 +257,10 @@ async function haalShopifyProduct(handle) {
   }
 }
 
-window.sopheaProductsPromise = haalShopifyProducten();
+// Alle producten, inclusief extra's (zoals de kerstverpakking). Alleen de
+// winkelwagen gebruikt deze lijst.
+window.sopheaAlleProductenPromise = haalShopifyProducten();
+// De rest van de site (grids, filters, zoeken, menu) krijgt alleen de
+// sieraden: producten met een extra:-tag vallen hier weg.
+window.sopheaProductsPromise = window.sopheaAlleProductenPromise.then(lijst => lijst.filter(p => !p.extra));
 window.sopheaHaalProduct = haalShopifyProduct;
