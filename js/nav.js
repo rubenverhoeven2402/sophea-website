@@ -118,7 +118,8 @@ function updateCartBadge() {
   const badge = document.getElementById('cartBadge');
   if (!badge) return;
   const cart = JSON.parse(localStorage.getItem('sophea-cart') || '[]');
-  const totaal = cart.reduce((sum, item) => sum + item.aantal, 0);
+  // Extra's (zoals de kerstverpakking) tellen niet mee in het bolletje
+  const totaal = cart.filter(item => !item.extra).reduce((sum, item) => sum + item.aantal, 0);
   if (totaal > 0) {
     badge.textContent = totaal;
     badge.style.display = 'flex';
@@ -380,11 +381,44 @@ function laadCartData() {
   return JSON.parse(localStorage.getItem('sophea-cart') || '[]');
 }
 
-async function renderCartOverlay() {
-  const PRODUCTS = await window.sopheaProductsPromise;
-  const getP = (id) => PRODUCTS.find(p => p.id === id);
+// Opmaak voor de extra-optie in de winkelwagen (bv. kerstverpakking).
+// Hier in JS zodat het op elke pagina werkt zonder extra CSS-bestand.
+(function () {
+  const style = document.createElement('style');
+  style.textContent = `
+    .cart-extra { margin: 1rem 0 0.5rem; padding: 0.85rem 1rem; border: 1px solid var(--clr-border); border-radius: 10px; transition: border-color 0.2s ease; }
+    .cart-extra:hover, .cart-extra--aan { border-color: var(--clr-gold); }
+    .cart-extra__rij { display: flex; align-items: center; gap: 0.85rem; cursor: pointer; }
+    .cart-extra__uitleg { margin: 0.6rem 0 0; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 300; line-height: 1.5; opacity: 0.7; }
+    .cart-extra__aantal { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--clr-border); font-family: var(--font-sans); font-size: 0.78rem; }
+    .cart-extra__aantal select { padding: 0.4rem 1.8rem 0.4rem 0.75rem; border: 1px solid var(--clr-text); border-radius: 999px; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+    .cart-extra input { position: absolute; opacity: 0; pointer-events: none; }
+    .cart-extra__vinkje { flex-shrink: 0; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 1px solid var(--clr-text); border-radius: 4px; font-size: 0.7rem; line-height: 1; color: transparent; }
+    .cart-extra--aan .cart-extra__vinkje { background: var(--clr-text); color: var(--clr-bg); }
+    .cart-extra input:focus-visible + .cart-extra__vinkje { outline: 2px solid var(--clr-gold); outline-offset: 2px; }
+    .cart-extra__img { flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 6px; overflow: hidden; background: var(--clr-border); }
+    .cart-extra__img img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-extra__tekst { flex: 1; font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.4; }
+    .cart-extra__prijs { font-family: var(--font-sans); font-size: 0.82rem; white-space: nowrap; }
+  `;
+  document.head.appendChild(style);
+})();
 
-  const cart = laadCartData();
+async function renderCartOverlay() {
+  // Ook de extra's ophalen (die staan niet in sopheaProductsPromise)
+  const PRODUCTS = await (window.sopheaAlleProductenPromise || window.sopheaProductsPromise);
+  const getP = (id) => PRODUCTS.find(p => p.id === id);
+  const EXTRAS = PRODUCTS.filter(p => p.extra && p.beschikbaar !== false);
+
+  let cart = laadCartData();
+
+  // Alleen nog een extra in de winkelwagen (alle sieraden verwijderd)?
+  // Dan de extra ook weghalen: een verpakking zonder sieraad is zinloos.
+  if (cart.length > 0 && cart.every(item => getP(item.productId)?.extra)) {
+    cart = [];
+    localStorage.setItem('sophea-cart', '[]');
+    updateCartBadge();
+  }
   const itemsEl = document.getElementById('cartItems');
   const leegEl = document.getElementById('cartLeeg');
   const footerEl = document.getElementById('cartFooter');
@@ -405,9 +439,9 @@ async function renderCartOverlay() {
   footerEl.style.display = 'flex';
   if (verzendBalk) verzendBalk.style.display = 'block';
 
-  itemsEl.innerHTML = cart.map(item => {
+  const sieradenHTML = cart.map(item => {
     const p = getP(item.productId);
-    if (!p) return '';
+    if (!p || p.extra) return '';
     return `
       <div class="cart-item">
         <div class="cart-item__img">
@@ -431,6 +465,37 @@ async function renderCartOverlay() {
       </div>
     `;
   }).join('');
+
+  // Extra-opties (bv. kerstverpakking) als aanvinkbare regel onder de sieraden
+  // Er past 1 sieraad per doosje, dus de klant kiest zelf hoeveel doosjes.
+  const MAX_EXTRA = 10;
+  const extrasHTML = EXTRAS.map(p => {
+    const item = cart.find(i => i.productId === p.id);
+    const aan = !!item;
+    const aantal = item ? item.aantal : 1;
+    const prijsTekst = (p.prijs * aantal).toFixed(2).replace('.', ',');
+    const opties = Array.from({ length: MAX_EXTRA }, (_, i) => i + 1)
+      .map(n => `<option value="${n}" ${n === aantal ? 'selected' : ''}>${n}</option>`).join('');
+    return `
+      <div class="cart-extra ${aan ? 'cart-extra--aan' : ''}">
+        <label class="cart-extra__rij">
+          <input type="checkbox" ${aan ? 'checked' : ''} onchange="cartWisselExtra('${p.id}', this.checked)" />
+          <span class="cart-extra__vinkje" aria-hidden="true">✓</span>
+          ${p.image ? `<span class="cart-extra__img"><img src="${p.image}" alt="" /></span>` : ''}
+          <span class="cart-extra__tekst">${p.naam} toevoegen</span>
+          <span class="cart-extra__prijs">+ € ${prijsTekst}</span>
+        </label>
+        <p class="cart-extra__uitleg">Er past 1 sieraad in een doosje. Heb je een set en wil je elk sieraad apart verpakt? Kies dan net zoveel doosjes als sieraden.</p>
+        ${aan ? `
+        <div class="cart-extra__aantal">
+          <label for="extraAantal-${p.id}">Aantal doosjes</label>
+          <select id="extraAantal-${p.id}" onchange="cartZetExtraAantal('${p.id}', this.value)">${opties}</select>
+        </div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  itemsEl.innerHTML = sieradenHTML + extrasHTML;
 
   const subtotaal = cart.reduce((sum, item) => {
     const p = getP(item.productId);
@@ -459,6 +524,25 @@ async function renderCartOverlay() {
       verzendTekst.innerHTML = `Voeg nog <span>€ ${nog}</span> toe voor gratis verzending`;
     }
   }
+}
+
+// Extra (bv. kerstverpakking) aan- of uitzetten. Start met 1; het aantal
+// kiest de klant daarna in de dropdown.
+function cartWisselExtra(productId, aan) {
+  let cart = laadCartData().filter(i => i.productId !== productId);
+  if (aan) cart.push({ productId, aantal: 1, extra: true });
+  localStorage.setItem('sophea-cart', JSON.stringify(cart));
+  renderCartOverlay();
+  updateCartBadge();
+}
+
+function cartZetExtraAantal(productId, aantal) {
+  const cart = laadCartData();
+  const item = cart.find(i => i.productId === productId);
+  if (!item) return;
+  item.aantal = Math.max(1, parseInt(aantal, 10) || 1);
+  localStorage.setItem('sophea-cart', JSON.stringify(cart));
+  renderCartOverlay();
 }
 
 function cartUpdateAantal(productId, delta) {
@@ -506,7 +590,7 @@ document.getElementById('cartAfrekenen')?.addEventListener('click', async () => 
   const cart = laadCartData();
   if (cart.length === 0) return;
 
-  const PRODUCTS = await window.sopheaProductsPromise;
+  const PRODUCTS = await (window.sopheaAlleProductenPromise || window.sopheaProductsPromise);
   const items = cart.map(item => {
     const p = PRODUCTS.find(pr => pr.id === item.productId);
     return p ? { variantId: p.variantId, aantal: item.aantal } : null;
