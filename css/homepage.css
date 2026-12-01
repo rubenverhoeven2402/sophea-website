@@ -31,7 +31,7 @@
 /* Rechter foto iets naar beneden: laat meer van de bovenkant zien.
    Lager percentage = foto verder omlaag, hoger = verder omhoog. */
 .hero__bg img:last-child {
-  object-position: center 30%;
+  object-position: center 60%;
 }
 
 .hero__video {
@@ -1352,4 +1352,10 @@
   .cadeaugids__footer {
     margin-top: 1.25rem;
   }
+}
+/* KERST-INTRO — kerstrode achtergrond met witte logo-versie (zie index.html).
+   Na de feestdagen: dit blok weghalen en in index.html weer images/se-logo.png gebruiken. */
+body .sophea-intro {
+  background:
+    radial-gradient(ellipse at center, #8e1820 0%, #6e1118 55%, #4f0b12 100%);
 }
