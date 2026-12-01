@@ -356,6 +356,7 @@ document.head.appendChild(emailjsScript);
       mint: ['#a9e8d4', '#3fa98a'], mintgroen: ['#a9e8d4', '#3fa98a'],
       paars: ['#c9a8e0', '#6b3fa0'], purple: ['#c9a8e0', '#6b3fa0'], lila: ['#c9a8e0', '#6b3fa0'],
       aubergine: ['#8e5a80', '#3d1a35'],
+      kerstrood: ['#e0434b', '#8e1018'], kerstgroen: ['#3fa36b', '#0f4d2c'],
       bruin: ['#c9a374', '#6b4423'], brown: ['#c9a374', '#6b4423'],
       amber: ['#e0a04a', '#a3591a'], camel: ['#d3a86a', '#8a5a28'],
       olijfgroen: ['#b7b56a', '#5f5d2e'], olijf: ['#b7b56a', '#5f5d2e'], olive: ['#b7b56a', '#5f5d2e'],
