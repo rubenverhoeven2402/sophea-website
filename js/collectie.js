@@ -47,7 +47,7 @@
     'oorbellen': 'images/oorbellen-hero.jpg',
     'combi': 'images/sets-hero.jpg',
     'nieuw': 'images/sets-hero.jpg',
-    'bestsellers': 'images/bestsellers-hero.jpg',
+    'bestsellers': 'images/eclat-hero.jpg',
     'côte,capri': 'images/hero-handchains.jpg',
     'capri,côte': 'images/hero-handchains.jpg',
     'côte': 'images/cote-hero.jpg',
@@ -90,16 +90,16 @@
     // staat, bv. 'center 70%' (meer onderkant) of 'center 30%' (meer bovenkant).
     'lune': 'center 80%',
     'elara': 'center',
-    'éclat': 'center',
-    'eclat': 'center',
+    'éclat': 'center 20%',
+    'eclat': 'center 20%',
     'riviera': 'center',
     'lumi': 'center',
     'allure': 'center',
     'lumiere': 'center',
     'lumière': 'center',
     'lumìere': 'center',
-    'émera': 'center 65%',
-    'emera': 'center 65%',
+    'émera': 'center',
+    'emera': 'center',
   };
 
   function zetHeroAfbeelding(key) {
