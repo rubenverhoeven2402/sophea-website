@@ -91,7 +91,7 @@ document.head.appendChild(emailjsScript);
     });
   }
   if (voorraadEl) {
-    voorraadEl.textContent = uitverkocht ? '' : '✓ Op voorraad';
+    voorraadEl.textContent = uitverkocht ? '' : '✓ Met liefde op bestelling gemaakt';
   }
 
   // Accordeon vullen met Shopify-data: beschrijving (staat standaard open),
@@ -159,7 +159,7 @@ document.head.appendChild(emailjsScript);
           <span class="accordeon__icon">+</span>
         </button>
         <div class="accordeon__content">
-          <p>Gratis verzending vanaf €50. Levertijd 3-5 werkdagen. Retourneren binnen 14 dagen, mits ongedragen en in originele verpakking.</p>
+          <p>Elk sieraad wordt met liefde op bestelling voor je gemaakt en binnen 2-3 werkdagen verzonden. Gratis verzending vanaf €50. Retourneren binnen 14 dagen, mits ongedragen en in originele verpakking.</p>
         </div>
       </div>
     `;
