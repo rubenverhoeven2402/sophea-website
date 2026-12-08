@@ -388,9 +388,9 @@ function laadCartData() {
 (function () {
   const style = document.createElement('style');
   style.textContent = `
-    .cart-cadeau { margin: 1.5rem 0 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--clr-border); }
-    .cart-cadeau__titel { margin: 0 0 1rem; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
-    .cart-extra { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 1rem; align-items: start; }
+    .cart-cadeau { margin: 0 0 0.5rem; padding: 1rem 0 1.25rem; border-bottom: 1px solid var(--clr-border); }
+    .cart-cadeau__titel { margin: 0 0 0.85rem; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
+    .cart-extra { display: grid; grid-template-columns: minmax(0, min(38%, 150px)) 1fr; gap: 1rem; align-items: start; }
     .cart-extra__foto { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--clr-border); }
     .cart-extra__foto > button.cart-extra__zoom { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
     .cart-extra__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -575,7 +575,8 @@ async function renderCartOverlay() {
     `;
   }).join('');
 
-  // Cadeauverpakking onder de sieraden, als eigen blok met grote foto
+  // Cadeauverpakking BOVENAAN de winkelwagen (direct zichtbaar zonder
+  // scrollen), als eigen blok met grote foto
   // (zoals bij My Jewellery). Na toevoegen verschijnen aantal doosjes en een
   // tekstvak om aan te geven welk sieraad in het doosje moet.
   const sieradenAantal = aantalSieraden(cart);
@@ -618,7 +619,7 @@ async function renderCartOverlay() {
     </div>
   `;
 
-  itemsEl.innerHTML = sieradenHTML + extrasHTML;
+  itemsEl.innerHTML = extrasHTML + sieradenHTML;
 
   const subtotaal = cart.reduce((sum, item) => {
     const p = getP(item.productId);
