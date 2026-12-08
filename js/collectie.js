@@ -82,7 +82,7 @@
     'côte': 'center 67%', 
     'all': 'center 80%',
     'nieuw': 'center 80%',
-    'bestsellers': 'center 65%',
+    'bestsellers': 'center 20%',
     'soleil': 'center 80%',
     'kettingen': 'center 80%',
     'combi': 'center 65%',
