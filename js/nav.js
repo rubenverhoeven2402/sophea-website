@@ -388,18 +388,34 @@ function laadCartData() {
 (function () {
   const style = document.createElement('style');
   style.textContent = `
-    .cart-extra { margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid var(--clr-gold); border-radius: 12px; background: rgba(201,169,110,0.08); }
-    .cart-extra__kop { margin: 0 0 0.6rem; font-family: var(--font-sans); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--clr-gold); }
-    .cart-extra__rij { display: flex; align-items: center; gap: 0.85rem; }
-    .cart-extra__img { position: relative; flex-shrink: 0; width: 3.75rem; height: 3.75rem; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--clr-border); cursor: zoom-in; }
-    .cart-extra__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cart-extra__img::after { content: '⤢'; position: absolute; right: 3px; bottom: 3px; width: 1.1rem; height: 1.1rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,0.9); color: #271018; font-size: 0.65rem; line-height: 1; }
-    .cart-extra__tekst { flex: 1; min-width: 0; font-family: var(--font-sans); font-size: 0.84rem; line-height: 1.35; }
-    .cart-extra__tekst small { display: block; opacity: 0.7; font-size: 0.76rem; }
-    .cart-extra__knop { flex-shrink: 0; padding: 0.55rem 0.95rem; border: 1px solid var(--clr-text); border-radius: 999px; background: var(--clr-text); color: var(--clr-bg); font-family: var(--font-sans); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
-    .cart-extra--aan .cart-extra__knop { background: transparent; color: var(--clr-text); }
-    .cart-extra__uitleg { margin: 0.65rem 0 0; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 300; line-height: 1.5; opacity: 0.75; }
-    .cart-extra__aantal { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(201,169,110,0.4); font-family: var(--font-sans); font-size: 0.8rem; }
+    .cart-cadeau { margin: 1.5rem 0 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--clr-border); }
+    .cart-cadeau__titel { margin: 0 0 1rem; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
+    .cart-extra { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 1rem; align-items: start; }
+    .cart-extra__foto { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--clr-border); }
+    .cart-extra__foto > button.cart-extra__zoom { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+    .cart-extra__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cart-extra__zoom-icoon { position: absolute; top: 0.5rem; right: 0.5rem; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,0.92); color: #271018; font-size: 0.85rem; pointer-events: none; }
+    .cart-extra__knop { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.85rem; border: 0; border-radius: 6px; background: #fff; color: #271018; font-family: var(--font-sans); font-size: 0.8rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .cart-extra--aan .cart-extra__knop { background: var(--clr-text); color: var(--clr-bg); }
+    .cart-extra__info { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; font-family: var(--font-sans); }
+    .cart-extra__naam { font-size: 0.95rem; line-height: 1.3; }
+    .cart-extra__prijs { font-size: 0.9rem; }
+    .cart-extra__uitleg { margin: 0.25rem 0 0; font-size: 0.74rem; font-weight: 300; line-height: 1.5; opacity: 0.75; }
+    .cart-extra__opties { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem 1rem; border: 1px solid var(--clr-gold); border-radius: 10px; background: rgba(201,169,110,0.08); font-family: var(--font-sans); font-size: 0.82rem; }
+    .cart-extra__aantal { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .cart-extra__tekstveld label, .verpakking-popup__tekstveld label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; }
+    .cart-extra__tekstveld textarea, .verpakking-popup__tekstveld textarea { width: 100%; min-height: 3.2rem; padding: 0.6rem 0.75rem; border: 1px solid var(--clr-border); border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 16px; line-height: 1.4; color: inherit; resize: vertical; box-sizing: border-box; }
+    .verpakking-popup__tekstveld { margin: 0 0 1.1rem; text-align: left; font-family: var(--font-sans); }
+
+    /* Telefoon: onderste deel ingeklapt tot alleen het totaal */
+    .cart-totaal-knop { display: none; }
+    @media (max-width: 768px) {
+      #cartFooter .cart-overlay__regel--totaal { cursor: pointer; user-select: none; }
+      #cartFooter .cart-overlay__regel--totaal > span:first-child::after { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; margin-left: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-0.2rem) rotate(45deg); transition: transform 0.2s ease; }
+      #cartFooter.is-uitgeklapt .cart-overlay__regel--totaal > span:first-child::after { transform: translateY(0.05rem) rotate(-135deg); }
+      #cartFooter:not(.is-uitgeklapt) .cart-overlay__regel:not(.cart-overlay__regel--totaal),
+      #cartFooter:not(.is-uitgeklapt) .cart-overlay__verzend-info { display: none; }
+    }
     .cart-extra__aantal select, .verpakking-popup select { padding: 0.45rem 1.8rem 0.45rem 0.8rem; border: 1px solid var(--clr-text); border-radius: 999px; background: transparent; font: inherit; color: inherit; cursor: pointer; }
 
     .verpakking-popup { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(20,8,12,0.6); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
@@ -439,6 +455,40 @@ async function haalAlleProducten() {
 function aantalSieraden(cart) {
   return cart.filter(i => !i.extra).reduce((som, i) => som + i.aantal, 0);
 }
+
+// Tekst "welk sieraad in de verpakking" — bewaard in de browser en bij het
+// afrekenen meegestuurd als notitie bij de bestelling.
+function leesVerpakkingTekst() {
+  try { return localStorage.getItem('sophea-verpakking-tekst') || ''; } catch { return ''; }
+}
+function bewaarVerpakkingTekst(tekst) {
+  try { localStorage.setItem('sophea-verpakking-tekst', tekst); } catch {}
+}
+
+// Onderste deel van de winkelwagen: op telefoon ingeklapt tot alleen het
+// totaal; tik op Totaal om subtotaal, verzending en levertijd te zien.
+(function () {
+  const footer = document.getElementById('cartFooter');
+  const totaalRegel = footer?.querySelector('.cart-overlay__regel--totaal');
+  if (totaalRegel) {
+    totaalRegel.setAttribute('role', 'button');
+    totaalRegel.setAttribute('tabindex', '0');
+    totaalRegel.setAttribute('aria-expanded', 'false');
+    const wissel = () => {
+      const open = footer.classList.toggle('is-uitgeklapt');
+      totaalRegel.setAttribute('aria-expanded', String(open));
+    };
+    totaalRegel.addEventListener('click', wissel);
+    totaalRegel.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); }
+    });
+  }
+  // Levertijd-regel in de winkelwagen altijd actueel, ook op pagina's
+  // waar de HTML nog de oude tekst heeft.
+  footer?.querySelectorAll('.cart-overlay__verzend-info p').forEach(regel => {
+    if (/werkdagen/i.test(regel.textContent)) regel.textContent = '✓ Binnen 2-3 werkdagen verzonden';
+  });
+})();
 
 // Foto vergroten (op de foto in de winkelwagen of in de pop-up tikken)
 function openVerpakkingZoom(src) {
@@ -517,33 +567,49 @@ async function renderCartOverlay() {
     `;
   }).join('');
 
-  // Extra's (kerstverpakking) BOVENAAN de winkelwagen, zodat ze direct
-  // opvallen — ook op telefoon, zonder eerst naar beneden te scrollen.
-  const extrasHTML = EXTRAS.map(p => {
-    const item = cart.find(i => i.productId === p.id);
-    const aan = !!item;
-    const aantal = item ? item.aantal : 1;
-    const opties = Array.from({ length: MAX_EXTRA }, (_, i) => i + 1)
-      .map(n => `<option value="${n}" ${n === aantal ? 'selected' : ''}>${n}</option>`).join('');
-    return `
-      <div class="cart-extra ${aan ? 'cart-extra--aan' : ''}">
-        <p class="cart-extra__kop">🎁 Maak er een cadeau van</p>
-        <div class="cart-extra__rij">
-          ${p.image ? `<button type="button" class="cart-extra__img" onclick="openVerpakkingZoom('${p.image}')" aria-label="Foto vergroten"><img src="${p.image}" alt="${p.naam}" /></button>` : ''}
-          <span class="cart-extra__tekst">${p.naam}<small>€ ${formatEuro(p.prijs)} per doosje${aan ? ` · totaal € ${formatEuro(p.prijs * aantal)}` : ''}</small></span>
-          <button type="button" class="cart-extra__knop" onclick="cartWisselExtra('${p.id}', ${aan ? 'false' : 'true'})">${aan ? 'Verwijder' : 'Toevoegen'}</button>
-        </div>
-        ${aan ? `
-        <div class="cart-extra__aantal">
-          <label for="extraAantal-${p.id}">Aantal doosjes</label>
-          <select id="extraAantal-${p.id}" onchange="cartZetExtraAantal('${p.id}', this.value)">${opties}</select>
-        </div>` : ''}
-        <p class="cart-extra__uitleg">Er past 1 sieraad in een doosje. Heb je een set en wil je elk sieraad apart verpakt? Kies dan net zoveel doosjes als sieraden.</p>
-      </div>
-    `;
-  }).join('');
+  // Cadeauverpakking onder de sieraden, als eigen blok met grote foto
+  // (zoals bij My Jewellery). Na toevoegen verschijnen aantal doosjes en een
+  // tekstvak om aan te geven welk sieraad in het doosje moet.
+  const sieradenAantal = aantalSieraden(cart);
+  const extrasHTML = EXTRAS.length === 0 ? '' : `
+    <div class="cart-cadeau">
+      <p class="cart-cadeau__titel">Cadeau? Maak er iets moois van</p>
+      ${EXTRAS.map(p => {
+        const item = cart.find(i => i.productId === p.id);
+        const aan = !!item;
+        const aantal = item ? item.aantal : 1;
+        const opties = Array.from({ length: MAX_EXTRA }, (_, i) => i + 1)
+          .map(n => `<option value="${n}" ${n === aantal ? 'selected' : ''}>${n}</option>`).join('');
+        return `
+        <div class="cart-extra ${aan ? 'cart-extra--aan' : ''}">
+          <div class="cart-extra__foto">
+            ${p.image ? `<img src="${p.image}" alt="${p.naam}" /><button type="button" class="cart-extra__zoom" onclick="openVerpakkingZoom('${p.image}')" aria-label="Foto vergroten"></button><span class="cart-extra__zoom-icoon" aria-hidden="true">⤢</span>` : ''}
+            <button type="button" class="cart-extra__knop" onclick="cartWisselExtra('${p.id}', ${aan ? 'false' : 'true'})">${aan ? '✓ Toegevoegd' : '+ Voeg toe'}</button>
+          </div>
+          <div class="cart-extra__info">
+            <span class="cart-extra__naam">${p.naam}</span>
+            <span class="cart-extra__prijs">€ ${formatEuro(p.prijs)}${aan && aantal > 1 ? ` <small>× ${aantal} = € ${formatEuro(p.prijs * aantal)}</small>` : ''}</span>
+            <p class="cart-extra__uitleg">Er past 1 sieraad in een doosje. Bij een set kies je een doosje per sieraad.</p>
+            ${aan ? `<button type="button" class="cart-item__verwijder" onclick="cartWisselExtra('${p.id}', false)">Verwijderen</button>` : ''}
+          </div>
+          ${aan ? `
+          <div class="cart-extra__opties">
+            <div class="cart-extra__aantal">
+              <label for="extraAantal-${p.id}">Aantal doosjes</label>
+              <select id="extraAantal-${p.id}" onchange="cartZetExtraAantal('${p.id}', this.value)">${opties}</select>
+            </div>
+            ${sieradenAantal > 1 ? `
+            <div class="cart-extra__tekstveld">
+              <label for="verpakkingTekst">Welk sieraad moet in de verpakking? <span style="opacity:.6">(optioneel)</span></label>
+              <textarea id="verpakkingTekst" maxlength="200" placeholder="Bijv. de Éclat ring in het doosje, de oorbellen los" oninput="bewaarVerpakkingTekst(this.value)">${leesVerpakkingTekst().replace(/</g, '&lt;')}</textarea>
+            </div>` : ''}
+          </div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
 
-  itemsEl.innerHTML = extrasHTML + sieradenHTML;
+  itemsEl.innerHTML = sieradenHTML + extrasHTML;
 
   const subtotaal = cart.reduce((sum, item) => {
     const p = getP(item.productId);
@@ -579,6 +645,7 @@ async function renderCartOverlay() {
 // daarna aanpassen in de dropdown.
 function cartWisselExtra(productId, aan, aantal) {
   let cart = laadCartData().filter(i => i.productId !== productId);
+  if (!aan) bewaarVerpakkingTekst('');
   if (aan) {
     const voorstel = aantal || Math.min(MAX_EXTRA, Math.max(1, aantalSieraden(cart)));
     cart.push({ productId, aantal: voorstel, extra: true });
@@ -655,7 +722,17 @@ async function gaNaarAfrekenen() {
   }
 
   const cartString = items.map(i => `${i.variantId}:${i.aantal}`).join(',');
-  window.location.href = `https://${SHOPIFY_DOMEIN}/cart/${cartString}`;
+
+  // Tekst over de verpakking meesturen als notitie bij de bestelling
+  // (zie je in Shopify bij de bestelling onder "Notities").
+  let extraParams = '';
+  const heeftVerpakking = cart.some(i => i.extra);
+  const tekst = leesVerpakkingTekst().trim();
+  if (heeftVerpakking && tekst) {
+    const notitie = `Kerstverpakking: ${tekst}`;
+    extraParams = `?note=${encodeURIComponent(notitie)}&attributes[Kerstverpakking]=${encodeURIComponent(tekst)}`;
+  }
+  window.location.href = `https://${SHOPIFY_DOMEIN}/cart/${cartString}${extraParams}`;
 }
 
 // POP-UP bij afrekenen: heeft de klant nog geen verpakking gekozen, dan
@@ -688,6 +765,11 @@ function toonVerpakkingPopup(p, voorstel) {
           <label for="verpakkingPopupAantal">Aantal doosjes</label>
           <select id="verpakkingPopupAantal">${opties}</select>
         </div>
+        ${voorstel > 1 ? `
+        <div class="verpakking-popup__tekstveld">
+          <label for="verpakkingPopupTekst">Welk sieraad moet in de verpakking? <span style="opacity:.6">(optioneel)</span></label>
+          <textarea id="verpakkingPopupTekst" maxlength="200" placeholder="Bijv. de Éclat ring in het doosje">${leesVerpakkingTekst().replace(/</g, '&lt;')}</textarea>
+        </div>` : ''}
         <button type="button" class="verpakking-popup__ja" id="verpakkingPopupJa">Ja, voeg toe · € ${formatEuro(p.prijs * voorstel)}</button>
         <button type="button" class="verpakking-popup__nee" id="verpakkingPopupNee">Nee bedankt, verder naar afrekenen</button>
       </div>
@@ -712,7 +794,9 @@ function toonVerpakkingPopup(p, voorstel) {
   popup.addEventListener('click', (e) => { if (e.target === popup) sluit(); });
 
   jaKnop.addEventListener('click', () => {
+    const tekstveld = popup.querySelector('#verpakkingPopupTekst');
     cartWisselExtra(p.id, true, parseInt(select.value, 10));
+    if (tekstveld) bewaarVerpakkingTekst(tekstveld.value);
     jaKnop.textContent = 'Even geduld...';
     gaNaarAfrekenen();
   });
