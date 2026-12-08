@@ -405,7 +405,15 @@ function laadCartData() {
     .cart-extra__aantal { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
     .cart-extra__tekstveld label, .verpakking-popup__tekstveld label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; }
     .cart-extra__tekstveld textarea, .verpakking-popup__tekstveld textarea { width: 100%; min-height: 3.2rem; padding: 0.6rem 0.75rem; border: 1px solid var(--clr-border); border-radius: 8px; background: #fff; font-family: var(--font-sans); font-size: 16px; line-height: 1.4; color: inherit; resize: vertical; box-sizing: border-box; }
+    .verpakking-hint { margin: 0 0 0.5rem; font-family: var(--font-sans); font-size: 0.74rem; font-weight: 300; line-height: 1.5; opacity: 0.75; }
     .verpakking-popup__tekstveld { margin: 0 0 1.1rem; text-align: left; font-family: var(--font-sans); }
+
+    /* De hele winkelwagen scrolt als één geheel (i.p.v. alleen het lijstje
+       sieraden), zodat de cadeauverpakking onder de sieraden altijd in beeld
+       komt. Totaal + Afrekenen blijven onderaan vastgeplakt staan. */
+    #cartOverlay.is-open { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #cartOverlay #cartItems { flex: 0 0 auto !important; max-height: none !important; overflow: visible !important; }
+    #cartOverlay #cartFooter { position: sticky; bottom: 0; z-index: 3; margin-top: auto; background: inherit; background-color: var(--clr-card, #fff); box-shadow: 0 -10px 24px rgba(0,0,0,0.06); }
 
     /* Telefoon: onderste deel ingeklapt tot alleen het totaal */
     .cart-totaal-knop { display: none; }
@@ -600,7 +608,8 @@ async function renderCartOverlay() {
             </div>
             ${sieradenAantal > 1 ? `
             <div class="cart-extra__tekstveld">
-              <label for="verpakkingTekst">Welk sieraad moet in de verpakking? <span style="opacity:.6">(optioneel)</span></label>
+              <label for="verpakkingTekst">Welk sieraad moet in de verpakking?</label>
+              <p class="verpakking-hint">Bestel je minder doosjes dan sieraden? Laat ons hier weten welk sieraad in het doosje moet. Heb je evenveel doosjes als sieraden, dan kun je dit vak gewoon leeg laten.</p>
               <textarea id="verpakkingTekst" maxlength="200" placeholder="Bijv. de Éclat ring in het doosje, de oorbellen los" oninput="bewaarVerpakkingTekst(this.value)">${leesVerpakkingTekst().replace(/</g, '&lt;')}</textarea>
             </div>` : ''}
           </div>` : ''}
@@ -767,7 +776,8 @@ function toonVerpakkingPopup(p, voorstel) {
         </div>
         ${voorstel > 1 ? `
         <div class="verpakking-popup__tekstveld">
-          <label for="verpakkingPopupTekst">Welk sieraad moet in de verpakking? <span style="opacity:.6">(optioneel)</span></label>
+          <label for="verpakkingPopupTekst">Welk sieraad moet in de verpakking?</label>
+          <p class="verpakking-hint">Bestel je minder doosjes dan sieraden? Laat ons hier weten welk sieraad in het doosje moet. Heb je evenveel doosjes als sieraden, dan kun je dit vak gewoon leeg laten.</p>
           <textarea id="verpakkingPopupTekst" maxlength="200" placeholder="Bijv. de Éclat ring in het doosje">${leesVerpakkingTekst().replace(/</g, '&lt;')}</textarea>
         </div>` : ''}
         <button type="button" class="verpakking-popup__ja" id="verpakkingPopupJa">Ja, voeg toe · € ${formatEuro(p.prijs * voorstel)}</button>
